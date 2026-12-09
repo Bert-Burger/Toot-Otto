@@ -5,54 +5,76 @@ local func = require("func")
 local gridRows, gridColumns = tableModule.getDimensions()
 
 local turn = 0
--- turn == 0, "Toot", turn == 1, "Toot"
-local inProcess = 0
--- 
+-- turn == 0, "Toot", turn == 1, "Otto"
 
-tableModule.place(1, "T")
-tableModule.place(1, "O")
-
+local gameOver
 
 local function printGrid()
     print(tableModule.returnGrid())
 end
 
-local function mainLoop()
-    inProcess = 1
-    if turn == 0 then
-        printGrid()
+-- runs turn system, with input of who is up, x = 0, toot, x = 1, otto
+-- returns slot that the player placed tile in and if it worked successfully, (row, column, success)
+local function turnFunc(x)
+    printGrid()
+    if x == 0 then
         print("Toot's Turn")
-        io.write("Enter slot (from 1-5)")
-        local output = io.read()
-        local slot
-        if tonumber(output) >= 1 and tonumber(output) <= 5 then
-            slot = func.round(tonumber(output))
-        end
-        print(slot .. " with type: " .. type(slot))
-        if type(slot) == "number" then
-            tableModule.place(slot, "T")
-            turn = 1
-            inProcess = 0
-        end
-    elseif turn == 1 then
-        printGrid()
+    elseif x == 1 then
         print("Otto's Turn")
-        io.write("Enter slot (from 1-5)")
-        local output = io.read()
-        local slot
-        if tonumber(output) >= 1 and tonumber(output) <= 5 then
-            slot = func.round(tonumber(output))
-        end
+    end
+    io.write("Enter slot (from 1-5)")
+    local output = io.read()
+    local slot
+    local number = tonumber(output)
+
+    if number and number % 1 == 0 and number >= 1 and number <= gridColumns then
+        slot = number
         print(slot .. " with type: " .. type(slot))
         if type(slot) == "number" then
-            tableModule.place(slot, "O")
-            turn = 0
-            inProcess = 0
+            if x == 0 then
+                local success, row, column = tableModule.place(slot, "T")
+                if success then
+                    turn = 1
+                    return row, column, true
+                else
+                    print("selected slot is full")
+                end
+            elseif x == 1 then
+                local success, row, column = tableModule.place(slot, "O")
+                if success then
+                    turn = 0
+                    return row, column, true
+                else
+                    print("selected slot is full")
+                end
+            end
+            
         end
+    else
+        print('given number is not a real slot')
+        return nil, nil, false
+    end
+end
+
+local function mainLoop()
+    local row, column, success = turnFunc(turn)
+    local startTurn = turn
+    if success == false then return end
+
+    local sequence = tableModule.checkWin(row, column)
+    print(sequence)
+    print(startTurn)
+    if sequence == "TOOT" and startTurn == 1 then
+        print("TOOT WINS!")
+        gameOver = true
+    elseif sequence == "OTTO" and startTurn == 0 then
+        print("OTTO WINS!")
+        gameOver = true
     end
 end
 
 
 while true do
+    if gameOver then return end
     mainLoop()
 end
