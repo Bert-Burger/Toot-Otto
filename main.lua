@@ -29,7 +29,7 @@ local function turnFunc(x)
 
     if number and number % 1 == 0 and number >= 1 and number <= gridColumns then
         slot = number
-        print(slot .. " with type: " .. type(slot))
+        print("selected slot is: " .. slot .. " and it is a: " .. type(slot))
         if type(slot) == "number" then
             if x == 0 then
                 local success, row, column = tableModule.place(slot, "T")
@@ -62,8 +62,7 @@ local function mainLoop()
     if success == false then return end
 
     local sequence = tableModule.checkWin(row, column)
-    print(sequence)
-    print(startTurn)
+    if sequence then print("sequence is: " .. sequence) end
     if sequence == "TOOT" and startTurn == 1 then
         print("TOOT WINS!")
         gameOver = true

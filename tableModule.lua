@@ -5,9 +5,9 @@ local gridRows = 5
 local gridColumns = 5
 local grid = {}
 
--- inserts "X" into grid
+-- inserts nil into grid
 for _ = 1, gridRows * gridColumns do
-    table.insert(grid, "X")
+    table.insert(grid, nil)
 end
 
 -- checks if given rows and columns exist in grid
@@ -73,15 +73,27 @@ end
 function module.returnGrid()
     local total = ""
 
+    local horizontalLine = string.rep("+---", gridColumns) .. "+\n"
+
     for i = 1, gridRows do
         local temp = ""
 
         for x = 1, gridColumns do
-            temp = temp .. module.getSquare(i, x) .. " "
+            local square = module.getSquare(i, x)
+
+            if not square then
+                temp = temp .. "|   "
+            else
+                temp = temp .. "| " .. square .. " "
+            end
         end
 
-        total = total .. temp .. "\n"
+        temp = temp .. "|\n"
+
+        total = total .. horizontalLine .. temp
     end
+
+    total = total .. horizontalLine
 
     return total
 end
@@ -99,7 +111,7 @@ function module.place(column, letter)
     end
 
     for i = gridRows, 1, -1 do
-        if module.getSquare(i, column) == "X" then
+        if not module.getSquare(i, column) then
             module.setSquare(i, column, letter)
             return true, i, column
         end
